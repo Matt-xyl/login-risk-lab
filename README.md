@@ -1,10 +1,10 @@
 # Login Risk Lab
 
-An offline defensive-learning experiment with synthetic login-window counts. Fit a two-weight logistic model using explicit Python loops, derive its gradient, compare it with a simple rule, and inspect the mistakes. MATLAB implements the same calculation and plots its loss surface.
+When does a fitted model disagree with a simple rule for reviewing failed logins? This offline experiment uses synthetic counts. The Python code fits a two-weight logistic model with explicit loops, so you can follow the gradient calculation. MATLAB implements the same calculation and plots the loss surface.
 
 ![Loss surface and gradient descent](images/loss.png)
 
-**Held-out finding: the fitted model tied the simple rule.** Both made six correct decisions on ten fictional windows. They were both right on five, both wrong on three, and each alone was right once. Run `python paired_errors.py` for the four groups and the synthetic row IDs. This is not evidence of a production detection advantage.
+On the held-out data, the fitted model and the simple rule each got six of ten fictional windows right. Both were right on five windows, both were wrong on three, and each got one right that the other missed. Run `python paired_errors.py` to see the four groups and their synthetic row IDs. The tie tells us nothing about an advantage on production data.
 
 ## Branches & Major Variants
 
@@ -16,14 +16,14 @@ An offline defensive-learning experiment with synthetic login-window counts. Fit
 
 ## Run
 
-Use Python 3.11 or newer. No packages are required for the calculation:
+Use Python 3.11 or newer. The calculation needs only the standard library:
 
 ```sh
 python run_lab.py
 python -m unittest -v
 ```
 
-On Windows, `py` can replace `python`. The demo writes `outputs/report.json`, `outputs/training.csv`, and `outputs/test_predictions.csv`. Re-running replaces these generated reports. The supplied data path can be changed with `--data`, but this project is designed for the small synthetic fixture, not production logs.
+On Windows, use `py` in place of `python`. Each run replaces `outputs/report.json`, `outputs/training.csv`, and `outputs/test_predictions.csv`. Use `--data` to change the fixture path. The program is intended for small synthetic examples; keep production logs out of it.
 
 Optional plots in a virtual environment:
 
@@ -32,17 +32,17 @@ python -m pip install -r requirements-plot.txt
 python plot_lab.py
 ```
 
-In MATLAB, run `matlab/run_lab.m`. It reads the same fixture, trains the same model, chooses the threshold on validation rows, and asserts agreement with the saved Python results. Base MATLAB is sufficient. The MATLAB version was reviewed but not executed in the preparation environment; its parity assertions still need a MATLAB run.
+In MATLAB, run `matlab/run_lab.m`. The script reads the same fixture, fits the model, selects a threshold on the validation rows and checks the results against Python’s saved output. It needs only base MATLAB. The script has been reviewed; the parity assertions still need to be run in MATLAB.
 
-## The security question
+## What the counts can tell you
 
-Repeated failed logins and many targeted accounts can help prioritize investigation. Here each row represents one **invented five-minute window for one hypothetical source and service**. `failures` counts failures; `accounts` counts distinct target accounts among those failures. No addresses, usernames, credentials, network calls, scanning, or live account actions are involved.
+A reviewer might prioritize a burst of failed logins involving many accounts. Here each row is an invented five-minute window for one hypothetical source and service. `failures` counts failed attempts; `accounts` counts the distinct accounts involved. The fixture has no addresses, usernames or credentials. The lab makes no network calls, performs no scans and takes no action on accounts.
 
-The labels are authored scenario labels, not observed compromises. Label 1 means the fictional scenario warrants investigation. Some normal scenarios have high counts and some suspicious ones have low counts. The task illustrates both false alarms and misses. Counts alone cannot establish a compromise, distinguish every tactic, or reliably detect distributed/slow attacks.
+The author assigned each scenario a label. Label 1 means the fictional window warrants investigation. High counts can occur in a normal scenario and low counts in a suspicious one, so the model makes both false alarms and misses. Counts alone cannot establish a compromise, distinguish every tactic or reliably detect distributed or slow attempts.
 
-This complements a rule-based log parser: it studies the **mathematics and evaluation of a scoring rule**, not parsing of raw SSH messages. See the [model card and threat limits](docs/model-card.md).
+A rule-based parser would read raw SSH messages. This lab starts with the counts and tests the mathematics of a scoring rule. See the [model card and threat limits](docs/model-card.md).
 
-## Where multivariable calculus enters
+## Loss and gradient
 
 Use scaled features x1=failures/10 and x2=accounts/5. The intercept is fixed at -3 so the experiment has exactly two trainable parameters:
 
@@ -56,13 +56,13 @@ Its partial derivatives are
 
 $$\frac{\partial J}{\partial w_j}=\frac1N\sum_i(p_i-y_i)x_{ij}+\alpha w_j.$$
 
-The code computes both derivatives and takes 500 gradient-descent updates with step size 0.1, starting from (0,0). It uses stable exponential formulas. This step size is an experimental setting for this bounded fixture; it is not guaranteed for arbitrary rescaled data.
+The code evaluates both derivatives using stable exponential formulas. It takes 500 gradient-descent steps of size 0.1, starting from (0,0). Rescaling the data changes the optimization problem; this fixture’s step size has no guarantee on other scales.
 
-The score is **not a calibrated probability of compromise**. Thresholded predictions and FP+5FN cost are discrete quantities; the program chooses among five thresholds on validation data. Do not differentiate that staircase cost as though it were the smooth training loss.
+The score has no calibration as a probability of compromise. Thresholding makes the FP+5FN cost change in discrete steps. The program compares five thresholds on validation data; it takes derivatives only of the smooth training loss.
 
 ## Reproducible result
 
-There are 16 training rows, 8 validation rows and 10 test rows. Scales, regularization, step size, and candidate thresholds are fixed teaching choices. Test data is used after fitting and threshold selection.
+The fixture has 16 training rows, 8 validation rows and 10 test rows. The feature scales, regularization, step size and candidate thresholds are fixed for the exercise. The test rows stay out of fitting and threshold selection.
 
 - Initial loss: 1.36108735; final loss: 0.28271042.
 - Weights: (1.37913023, 2.13286368); chosen threshold: 0.50.
@@ -77,7 +77,7 @@ There are 16 training rows, 8 validation rows and 10 test rows. Scales, regulari
 | Recall | 0.60 | 0.60 |
 | FP + 5 FN | 12 | 12 |
 
-The fitted model **does not beat the baseline on these test totals**. It also flags different individual rows, so compare the prediction CSV. This is a small teaching fixture, not a benchmark estimate for a population. Avoid tuning against these test results; make a fresh held-out scenario set for a later experiment.
+The totals hide disagreements you can see in the prediction CSV. This small teaching fixture cannot estimate performance in a population. If you change the model, make a fresh held-out scenario set so you do not tune it to these results.
 
 ## Read and change
 
@@ -88,14 +88,14 @@ The fitted model **does not beat the baseline on these test totals**. It also fl
 5. Explain two false positives and two misses in the supplied scenario guide.
 6. Translate one function to MATLAB yourself before reading its counterpart.
 
-Tests cover finite-difference gradients, extreme sigmoid inputs, reproducible optimization, hand-counted confusion matrices, undefined metrics, threshold equality and malformed CSV input. They do not validate this as a real detector.
+The tests check finite-difference gradients, extreme sigmoid inputs and whether optimization reproduces the same result. They also check hand-counted confusion matrices, undefined metrics, threshold equality and malformed CSV input. None tests the model as a real detector.
 
-## Learning ownership and references
+## Credits and references
 
-Prepared with AI assistance as a learning scaffold. Explain and modify it independently before treating it as evidence of your own coding or security expertise.
+This exercise was prepared with AI assistance. Before using it to demonstrate your own coding or security work, make a change you can explain independently.
 
-- [MITRE ATT&CK Password Guessing](https://attack.mitre.org/techniques/T1110/001/) — context for authentication-failure investigation; a model alert alone is not an ATT&CK attribution.
-- [MIT OCW multivariable calculus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/) — gradients and optimization.
-- [Python tutorial](https://docs.python.org/3/tutorial/) — language basics.
+- [MITRE ATT&CK Password Guessing](https://attack.mitre.org/techniques/T1110/001/) gives context for investigating authentication failures. A model alert alone cannot establish the technique.
+- [MIT OCW multivariable calculus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/) covers gradients and optimization.
+- [Python tutorial](https://docs.python.org/3/tutorial/) covers the language basics.
 
 MIT license. All supplied observations are synthetic.
