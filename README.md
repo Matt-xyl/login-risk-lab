@@ -6,6 +6,14 @@ An offline defensive-learning experiment with synthetic login-window counts. Fit
 
 **Held-out finding: the fitted model tied the simple rule.** Both made six correct decisions on ten fictional windows. They were both right on five, both wrong on three, and each alone was right once. Run `python paired_errors.py` for the four groups and the synthetic row IDs. This is not evidence of a production detection advantage.
 
+## Branches & Major Variants
+
+| Experiment | Finding on the synthetic fixture |
+|---|---|
+| [Decision costs](https://github.com/Matt-xyl/login-risk-lab/tree/variant/decision-costs) | Three cost ratios select the same validation cutoff; each model/rule pair ties on held-out cost. |
+| [Posterior grid](https://github.com/Matt-xyl/login-risk-lab/tree/variant/posterior-grid) | Changing prior SD from 1 to 3 shifts a fixed example's mean model score from 0.3558 to 0.5236. |
+
+
 ## Run
 
 Use Python 3.11 or newer. No packages are required for the calculation:
