@@ -1,4 +1,8 @@
-# Login Risk Lab
+# Decision costs on synthetic windows
+
+[Test ranking, validation-only cost selection, and a four-case hand example.](DECISION-COSTS.md)
+
+## Original logistic regression lab
 
 An offline defensive-learning experiment with synthetic login-window counts. Fit a two-weight logistic model using explicit Python loops, derive its gradient, compare it with a simple rule, and inspect the mistakes. MATLAB implements the same calculation and plots its loss surface.
 
