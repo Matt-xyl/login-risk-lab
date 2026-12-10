@@ -4,6 +4,8 @@ An offline defensive-learning experiment with synthetic login-window counts. Fit
 
 ![Loss surface and gradient descent](images/loss.png)
 
+**Held-out finding: the fitted model tied the simple rule.** Both made six correct decisions on ten fictional windows. They were both right on five, both wrong on three, and each alone was right once. Run `python paired_errors.py` for the four groups and the synthetic row IDs. This is not evidence of a production detection advantage.
+
 ## Run
 
 Use Python 3.11 or newer. No packages are required for the calculation:
