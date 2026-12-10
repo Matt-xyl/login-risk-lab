@@ -1,4 +1,8 @@
-# Login Risk Lab
+# How sensitive is a two-weight posterior?
+
+[See the grid integration, prior sensitivity and checks against an independent numerical method.](POSTERIOR.md)
+
+## Original logistic regression lab
 
 An offline defensive-learning experiment with synthetic login-window counts. Fit a two-weight logistic model using explicit Python loops, derive its gradient, compare it with a simple rule, and inspect the mistakes. MATLAB implements the same calculation and plots its loss surface.
 
