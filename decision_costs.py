@@ -52,7 +52,8 @@ def main():
     test=[r for r in rows if r["split"]=="test"]
     print(f"Fictional rows: train={len(fit_rows)} validation={len(by['validation'])} test={len(test)}.")
     ap=average_precision(curve(by["test"]))
-    print(f"Test AP: {float(ap):.4f}; test prevalence: {sum(r['label'] for r in test)/len(test):.2f}.")
+    ap_text="unavailable (no held-out positives)" if ap is None else f"{float(ap):.4f}"
+    print(f"Test AP: {ap_text}; test prevalence: {sum(r['label'] for r in test)/len(test):.2f}.")
     print("FP cost  FN cost  chosen cutoff     held-out FP/FN  model cost   fixed rule cost")
     for fp,fn in ((1,1),(1,5),(5,1)):
         cut=choose(by["validation"],fp,fn)
