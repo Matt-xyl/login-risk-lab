@@ -1,8 +1,18 @@
 # Login Risk Lab
 
-When does a fitted model disagree with a simple rule for reviewing failed logins? This offline experiment uses synthetic counts. The Python code fits a two-weight logistic model with explicit loops, so you can follow the gradient calculation. MATLAB implements the same calculation and plots the loss surface.
+The fitted model and the simple rule missed the same two windows labeled for review. Where they disagreed, the fixture labeled both windows “no review.”
 
-![Loss surface and gradient descent](images/loss.png)
+![Ten fictional test windows: both methods right on five, only the model right on one, only the rule right on one, and both wrong on three. Both disagreements carried the no-review label.](images/held-out-windows.svg)
+
+| Outcome on a fictional window | Review label | No-review label | Windows |
+|---|---:|---:|---:|
+| Both right | 3 | 2 | 5 |
+| Only the fitted model right | 0 | 1 | 1 |
+| Only the simple rule right | 0 | 1 | 1 |
+| Both wrong | 2 | 1 | 3 |
+| Total | 5 | 5 | 10 |
+
+Each mark represents one test window. “Right” means the decision matches the author's synthetic label. [Check the confusion matrices](#reproducible-result) for each method's true positives, false positives, true negatives and misses.
 
 On the held-out data, the fitted model and the simple rule each got six of ten fictional windows right. Both were right on five windows, both were wrong on three, and each got one right that the other missed. Run `python paired_errors.py` to see the four groups and their synthetic row IDs. The tie tells us nothing about an advantage on production data.
 
@@ -44,6 +54,10 @@ A rule-based parser would read raw SSH messages. This lab starts with the counts
 
 ## Loss and gradient
 
+When does a fitted model disagree with a simple rule for reviewing failed logins? This offline experiment uses synthetic counts. The Python code fits a two-weight logistic model with explicit loops, so you can follow the gradient calculation. MATLAB implements the same calculation and plots the loss surface.
+
+![Loss surface and gradient descent](images/loss.png)
+
 Use scaled features x1=failures/10 and x2=accounts/5. The intercept is fixed at -3 so the experiment has exactly two trainable parameters:
 
 $$z=-3+w_1x_1+w_2x_2,\qquad p=\frac{1}{1+e^{-z}}.$$
@@ -76,6 +90,8 @@ The fixture has 16 training rows, 8 validation rows and 10 test rows. The featur
 | Precision | 0.60 | 0.60 |
 | Recall | 0.60 | 0.60 |
 | FP + 5 FN | 12 | 12 |
+
+Run `python render_window_comparison.py --check` to verify the graphic against the tracked prediction CSV and both stored confusion matrices. Use `--build` to regenerate the SVG without fitting a model or contacting a service.
 
 The totals hide disagreements you can see in the prediction CSV. This small teaching fixture cannot estimate performance in a population. If you change the model, make a fresh held-out scenario set so you do not tune it to these results.
 
