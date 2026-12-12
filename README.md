@@ -1,6 +1,6 @@
-# Login Risk Lab
+# Login risk classification
 
-The fitted model and the simple rule missed the same two windows labeled for review. Where they disagreed, the fixture labeled both windows “no review.”
+This experiment compares a logistic model with a fixed rule for deciding which login records warrant review. Each method classified six of ten synthetic test cases correctly. Both missed the same two cases marked for review.
 
 ![Ten fictional test windows: both methods right on five, only the model right on one, only the rule right on one, and both wrong on three. Both disagreements carried the no-review label.](images/held-out-windows.svg)
 
@@ -14,14 +14,14 @@ The fitted model and the simple rule missed the same two windows labeled for rev
 
 Each mark represents one test window. “Right” means the decision matches the author's synthetic label. [Check the confusion matrices](#reproducible-result) for each method's true positives, false positives, true negatives and misses.
 
-On the held-out data, the fitted model and the simple rule each got six of ten fictional windows right. Both were right on five windows, both were wrong on three, and each got one right that the other missed. Run `python paired_errors.py` to see the four groups and their synthetic row IDs. The tie tells us nothing about an advantage on production data.
+Run `python paired_errors.py` to list the cases in each group. The labels are synthetic, so the results cannot establish how either method would perform on production data.
 
-## Branches & Major Variants
+## Decision costs and prior assumptions
 
-| Experiment | Finding on the synthetic fixture |
+| Experiment | Result on synthetic data |
 |---|---|
-| [Decision costs](https://github.com/Matt-xyl/login-risk-lab/tree/variant/decision-costs) | Three cost ratios select the same validation cutoff; each model/rule pair ties on held-out cost. |
-| [Posterior grid](https://github.com/Matt-xyl/login-risk-lab/tree/variant/posterior-grid) | Changing prior SD from 1 to 3 shifts a fixed example's mean model score from 0.3558 to 0.5236. |
+| [Decision costs](https://github.com/Matt-xyl/login-risk-model/tree/variant/decision-costs) | Three cost ratios select the same validation cutoff; each model/rule pair ties on held-out cost. |
+| [Posterior grid](https://github.com/Matt-xyl/login-risk-model/tree/variant/posterior-grid) | Changing prior SD from 1 to 3 shifts a fixed example's mean model score from 0.3558 to 0.5236. |
 
 
 ## Run
@@ -54,7 +54,7 @@ A rule-based parser would read raw SSH messages. This lab starts with the counts
 
 ## Loss and gradient
 
-When does a fitted model disagree with a simple rule for reviewing failed logins? This offline experiment uses synthetic counts. The Python code fits a two-weight logistic model with explicit loops, so you can follow the gradient calculation. MATLAB implements the same calculation and plots the loss surface.
+The Python implementation uses explicit loops to calculate the gradient for both weights. MATLAB implements the same calculation and plots the loss surface.
 
 ![Loss surface and gradient descent](images/loss.png)
 
